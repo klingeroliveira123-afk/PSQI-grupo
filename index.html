@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>PSQI-BR — Qualidade do Sono</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+/* ── TOKENS ── */
+:root {
+  --p: #7F77DD; --pl: #EEEDFE; --pd: #3C3489;
+  --bg: #ffffff; --bg2: #f5f4f0; --bg3: #ebebeb;
+  --bd: rgba(0,0,0,.12); --bd2: rgba(0,0,0,.07);
+  --tx: #111; --tx2: #555; --tx3: #999;
+  --r: 10px; --rl: 14px;
+  --ok-bg: #EAF3DE; --ok-tx: #2E6B0E;
+  --no-bg: #FCEBEB; --no-tx: #A32D2D;
+  --warn-bg: #FFF5E0; --warn-tx: #7A4600;
+  --danger: #E24B4A;
+  --shadow: 0 1px 4px rgba(0,0,0,.07);
+  --comp0:#EAF3DE; --comp1:#FAC775; --comp2:#F0997B; --comp3:#E24B4A;
+  --ctx0:#2E6B0E;  --ctx1:#412402;  --ctx2:#4A1B0C;  --ctx3:#501313;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:#18181b; --bg2:#27272a; --bg3:#3f3f46;
+    --bd:rgba(255,255,255,.12); --bd2:rgba(255,255,255,.07);
+    --tx:#f4f4f5; --tx2:#a1a1aa; --tx3:#71717a;
+  }
+}
+/* ── RESET ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg2); color: var(--tx);
+  min-height: 100vh; line-height: 1.5;
+}
+/* ── LAYOUT ── */
+#app {
+  max-width: 660px; margin: 0 auto;
+  padding: 1.25rem 1rem 4rem;
+}
+.card {
+  background: var(--bg); border: .5px solid var(--bd);
+  border-radius: var(--rl); padding: 1.25rem 1.5rem;
+  box-shadow: var(--shadow);
+}
+.surface { background: var(--bg2); border-radius: var(--r); padding: 1rem 1.25rem; }
+/* ── TIPOGRAFIA ── */
+h1 { font-size: 22px; font-weight: 600; }
+h2 { font-size: 17px; font-weight: 600; margin-bottom: 1.25rem; }
+h3 { font-size: 15px; font-weight: 600; margin-bottom: .75rem; }
+p  { font-size: 14px; color: var(--tx2); }
+/* ── INPUTS ── */
+input, select {
+  width: 100%; padding: 10px 13px;
+  border: 1px solid var(--bd); border-radius: var(--r);
+  background: var(--bg); color: var(--tx);
+  font-size: 14px; font-family: inherit;
+  outline: none; transition: border-color .15s, box-shadow .15s;
+}
+input:focus, select:focus {
+  border-color: var(--p);
+  box-shadow: 0 0 0 3px rgba(127,119,221,.15);
+}
+input[type=number] { -moz-appearance: textfield; }
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+input[type=time] { color-scheme: light dark; }
+/* ── BUTTONS ── */
+button {
+  padding: 10px 18px; border: 1px solid var(--bd);
+  border-radius: var(--r); background: var(--bg); color: var(--tx);
+  font-size: 14px; font-family: inherit; cursor: pointer;
+  transition: background .15s, opacity .15s;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+button:hover { background: var(--bg2); }
+.btn-p { background: var(--p) !important; color: #fff !important; border-color: var(--p) !important; font-weight: 500; }
+.btn-p:hover { opacity: .88; }
+.btn-ghost { border-color: transparent; background: transparent; }
+.btn-ghost:hover { background: var(--bg2); }
+/* ── FORM FIELDS ── */
+.fld { margin-bottom: 1.1rem; }
+.fld > label { display: block; font-size: 13.5px; font-weight: 500; margin-bottom: 5px; }
+.fld .hint  { font-size: 12px; color: var(--tx3); margin-bottom: 6px; }
+.fld .err   { font-size: 12px; color: var(--danger); margin-top: 4px; display: none; }
+.fld.bad input, .fld.bad select { border-color: var(--danger); }
+.fld.bad .err { display: block; }
+/* ── RADIO LIST ── */
+.ro {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 13px; border: 1px solid var(--bd); border-radius: var(--r);
+  cursor: pointer; font-size: 13.5px; margin-bottom: 6px;
+  user-select: none; background: var(--bg); transition: all .12s;
+}
+.ro.on { border-color: var(--p); background: var(--pl); color: var(--pd); font-weight: 500; }
+.dot {
+  width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--bd3, var(--bd));
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  transition: border-color .12s;
+}
+.ro.on .dot { border-color: var(--p); }
+.dot-in { width: 8px; height: 8px; border-radius: 50%; background: var(--p); display: none; }
+.ro.on .dot-in { display: block; }
+/* ── SCALE BUTTONS ── */
+.sb {
+  width: 38px; height: 38px; padding: 0; border-radius: var(--r);
+  font-size: 13px; font-weight: 500; flex-shrink: 0;
+  transition: all .12s;
+}
+.sb.on { background: var(--p) !important; color: #fff !important; border-color: var(--p) !important; }
+/* ── DISTURBANCE ROW ── */
+.drow {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 0; border-bottom: .5px solid var(--bd2);
+}
+.drow:last-child { border-bottom: none; }
+.drow-label { font-size: 13.5px; flex: 1; padding-right: 12px; line-height: 1.45; }
+.dbs { display: flex; gap: 5px; }
+/* ── SCALE HEADER ── */
+.sh { display: flex; justify-content: flex-end; gap: 5px; margin-bottom: 4px; }
+.sh span { width: 38px; text-align: center; font-size: 11px; font-weight: 600; color: var(--tx3); }
+/* ── NAV ── */
+.nav {
+  display: flex; gap: 10px; margin-top: 2rem;
+  padding-top: 1rem; border-top: .5px solid var(--bd2);
+}
+.nav button { flex: 1; padding: 12px; justify-content: center; }
+.nav .btn-p { flex: 2; }
+/* ── PROGRESS ── */
+.prog-wrap { margin-bottom: 1.5rem; }
+.prog-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--tx2); margin-bottom: 7px; }
+.prog-meta strong { color: var(--tx); font-weight: 600; }
+.prog { height: 5px; background: var(--bg3); border-radius: 99px; overflow: hidden; }
+.prog-f { height: 100%; background: var(--p); border-radius: 99px; transition: width .35s ease; }
+/* ── HEADER ── */
+.hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-icon {
+  width: 38px; height: 38px; border-radius: var(--r);
+  background: var(--p); display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 8px rgba(127,119,221,.35);
+}
+.logo-title { font-size: 15px; font-weight: 700; margin: 0; }
+.logo-sub   { font-size: 12px; color: var(--tx2); margin: 0; }
+/* ── WELCOME ── */
+.welcome-hero {
+  background: linear-gradient(135deg, var(--pd) 0%, var(--p) 100%);
+  border-radius: var(--rl); padding: 2rem 1.5rem; text-align: center;
+  color: #fff; margin-bottom: 1.25rem;
+}
+.welcome-hero i { font-size: 44px; display: block; margin-bottom: 1rem; opacity: .9; }
+.welcome-hero h2 { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: .5rem; }
+.welcome-hero p  { font-size: 14px; opacity: .85; color: #fff; }
+.feature-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 1.25rem; }
+.feature-card {
+  background: var(--bg); border: .5px solid var(--bd); border-radius: var(--rl);
+  padding: 1rem .75rem; text-align: center; box-shadow: var(--shadow);
+}
+.feature-card i { font-size: 22px; color: var(--p); display: block; margin-bottom: 6px; }
+.feature-card p { font-size: 12px; color: var(--tx2); margin: 0; }
+.feature-card strong { display: block; font-size: 13px; color: var(--tx); margin-bottom: 2px; }
+/* ── RESULT ── */
+.score-circle {
+  width: 100px; height: 100px; border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  margin: 0 auto 1rem; border: 3px solid;
+}
+.score-circle .val { font-size: 36px; font-weight: 700; line-height: 1; }
+.score-circle .den { font-size: 12px; opacity: .7; }
+.score-circle.ok { background: var(--ok-bg); color: var(--ok-tx); border-color: #639922; }
+.score-circle.no { background: var(--no-bg); color: var(--no-tx); border-color: var(--danger); }
+.comp-bar { margin-bottom: 10px; }
+.comp-bar-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.comp-bar-hd span { font-size: 13px; color: var(--tx2); }
+.comp-pill { font-size: 11px; font-weight: 600; padding: 2px 10px; border-radius: 99px; }
+.comp-track { height: 7px; background: var(--bg3); border-radius: 99px; overflow: hidden; }
+.comp-fill  { height: 100%; border-radius: 99px; transition: width .7s ease; }
+/* ── PILLS / TAGS ── */
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 14px; border-radius: 99px; font-size: 13px; font-weight: 500; }
+.pill-ok   { background: var(--ok-bg);   color: var(--ok-tx); }
+.pill-no   { background: var(--no-bg);   color: var(--no-tx); }
+.pill-warn { background: var(--warn-bg); color: var(--warn-tx); }
+.pill-muted{ background: var(--bg2);     color: var(--tx2); }
+/* ── GRID ── */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+/* ── MODAL ── */
+#overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.5);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 100; padding: 1rem; backdrop-filter: blur(2px);
+}
+#overlay.hidden { display: none; }
+/* ── ALERT ── */
+.alert {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px; border-radius: var(--r);
+  font-size: 13px; margin-bottom: 1rem;
+}
+.alert-warn { background: var(--warn-bg); color: var(--warn-tx); }
+.alert-no   { background: var(--no-bg);   color: var(--no-tx); }
+/* ── SECTION DIVIDER ── */
+.section-note {
+  font-size: 12px; color: var(--tx3); font-style: italic; margin-bottom: .75rem;
+  padding: 6px 10px; background: var(--bg2); border-radius: 6px; border-left: 3px solid var(--p);
+}
+/* ── UTILITY ── */
+.mt1  { margin-top: .75rem; }
+.mb1  { margin-bottom: .75rem; }
+.mb15 { margin-bottom: 1.25rem; }
+.center { text-align: center; }
+/* ── PRINT ── */
+@media print {
+  .nav, .hdr button, #cfg-btn, #overlay { display: none !important; }
+  body { background: #fff !important; }
+  .card { box-shadow: none !important; border: 1px solid #ddd !important; }
+}
+/* ── RESPONSIVE ── */
+@media (max-width: 480px) {
+  .g3 { grid-template-columns: 1fr 1fr; }
+  .g2 { grid-template-columns: 1fr; }
+  .feature-grid { grid-template-columns: 1fr 1fr 1fr; }
+  .sb { width: 34px; height: 34px; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- MODAL CONFIG -->
+<div id="overlay" class="hidden">
+  <div class="card" style="max-width:480px;width:100%">
+    <h3 style="margin-bottom:.5rem"><i class="ti ti-settings" style="color:var(--p);margin-right:6px"></i>Configuração do Google Sheets</h3>
+    <p style="margin-bottom:1rem;font-size:13px">Cole a URL gerada no <strong>Google Apps Script</strong> após o deploy como aplicativo da web.</p>
+    <div class="fld">
+      <label>URL do Web App</label>
+      <input id="url-inp" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+    </div>
+    <div style="display:flex;gap:8px">
+      <button onclick="closeModal()">Cancelar</button>
+      <button class="btn-p" onclick="saveUrl()"><i class="ti ti-check"></i> Salvar</button>
+    </div>
+    <div id="url-status" style="margin-top:10px;font-size:13px"></div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+//  PSQI-BR — Pontuação validada contra Buysse et al. (1989)
+//  e versão brasileira Bertolazi et al. (2011)
+// ════════════════════════════════════════════════════════════
+
+const CN = [
+  'Qualidade subjetiva do sono',
+  'Latência do sono',
+  'Duração do sono',
+  'Eficiência habitual do sono',
+  'Perturbações do sono',
+  'Uso de medicação para dormir',
+  'Disfunção diurna'
+];
+const CW = ['0%','33%','67%','100%'];
+const SN = ['','Identificação','Treinamento','Horários de Sono','Perturbações','Qualidade e Disposição','Cônjuge/Colega'];
+const FREQ= [{v:'0',l:'Nenhuma vez'},{v:'1',l:'Menos de 1×/semana'},{v:'2',l:'1–2×/semana'},{v:'3',l:'≥3×/semana'}];
+const QUAL= [{v:'0',l:'Muito boa'},{v:'1',l:'Boa'},{v:'2',l:'Ruim'},{v:'3',l:'Muito ruim'}];
+const PROB= [{v:'0',l:'Nenhum problema'},{v:'1',l:'Problema pequeno'},{v:'2',l:'Problema razoável'},{v:'3',l:'Problema grande'}];
+const PARC= [
+  {v:'0',l:'Não tenho cônjuge ou colega de quarto'},
+  {v:'1',l:'Parceiro(a)/colega em outro quarto'},
+  {v:'2',l:'Parceiro(a) no mesmo quarto, camas separadas'},
+  {v:'3',l:'Parceiro(a) na mesma cama'}
+];
+
+// ── ESTADO ──────────────────────────────────────────────────
+let S = {
+  step: 0, saving: false, saved: false, saveErr: null, errs: {},
+  reg: { nome:'', idade:'', sexo:'', email:'' },
+  trn: { modalidade:'', historico:'', volume:'', frequencia:'', nivel:'' },
+  ans: {
+    horaDormir:'', minAdormecer:'', horaAcordar:'', horasSono:'',
+    q5a:'', q5b:'', q5c:'', q5d:'', q5e:'', q5f:'', q5g:'', q5h:'', q5i:'',
+    q5j:'', q5jText:'',
+    q6:'', q7:'', q8:'', q9:'',
+    q10:'', q10a:'', q10b:'', q10c:'', q10d:'', q10e:''
+  },
+  score: null
+};
+
+// ════════════════════════════════════════════════════════════
+//  CÁLCULO PSQI — Bertolazi et al. (2011) / Buysse (1989)
+// ════════════════════════════════════════════════════════════
+function calcScore() {
+  const d = S.ans;
+  const n = k => parseInt(d[k]) || 0;
+  const f = k => parseFloat(d[k]) || 0;
+
+  // ── C1: Qualidade subjetiva (Q6) ──────────────────────────
+  const c1 = n('q6');
+
+  // ── C2: Latência do sono ──────────────────────────────────
+  // Escore parcial Q2 (minutos para adormecer)
+  const min = parseInt(d.minAdormecer);
+  const q2s = isNaN(min) ? 0 : min <= 15 ? 0 : min <= 30 ? 1 : min <= 60 ? 2 : 3;
+  // Soma Q2 parcial + Q5a
+  const latSum = q2s + n('q5a');
+  const c2 = latSum === 0 ? 0 : latSum <= 2 ? 1 : latSum <= 4 ? 2 : 3;
+
+  // ── C3: Duração do sono (Q4) ──────────────────────────────
+  const hrs = f('horasSono');
+  const c3 = hrs > 7 ? 0 : hrs >= 6 ? 1 : hrs >= 5 ? 2 : 3;
+
+  // ── C4: Eficiência habitual do sono ───────────────────────
+  // Eficiência (%) = (horas de sono / tempo na cama) × 100
+  // Tempo na cama = Q3 (acordar) − Q1 (deitar)
+  let c4 = 0;
+  const toMin = t => { if (!t) return null; const [h,m] = t.split(':').map(Number); return h*60 + (m||0); };
+  const tBed  = toMin(d.horaDormir);
+  const tWake = toMin(d.horaAcordar);
+  if (tBed !== null && tWake !== null && hrs > 0) {
+    let inBed = tWake - tBed;
+    if (inBed <= 0) inBed += 1440; // cruza meia-noite
+    const eff = (hrs * 60 / inBed) * 100;
+    c4 = eff > 85 ? 0 : eff >= 75 ? 1 : eff >= 65 ? 2 : 3;
+  }
+
+  // ── C5: Perturbações do sono (Q5b–Q5j) ───────────────────
+  // Soma dos 9 subitens (b até j); Q5j só entra se respondido
+  const distSum = ['q5b','q5c','q5d','q5e','q5f','q5g','q5h','q5i','q5j']
+    .reduce((acc, k) => acc + n(k), 0);
+  const c5 = distSum === 0 ? 0 : distSum <= 9 ? 1 : distSum <= 18 ? 2 : 3;
+
+  // ── C6: Uso de medicação para dormir (Q7) ─────────────────
+  const c6 = n('q7');
+
+  // ── C7: Disfunção diurna (Q8 + Q9) ───────────────────────
+  const dSum = n('q8') + n('q9');
+  const c7 = dSum === 0 ? 0 : dSum <= 2 ? 1 : dSum <= 4 ? 2 : 3;
+
+  const global = c1 + c2 + c3 + c4 + c5 + c6 + c7;
+  return { c1, c2, c3, c4, c5, c6, c7, global };
+}
+
+// ════════════════════════════════════════════════════════════
+//  HELPERS HTML
+// ════════════════════════════════════════════════════════════
+const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+function fld(label, id, html, hint='', hasErr=false) {
+  return `<div class="fld${hasErr?' bad':''}" id="F${id}">
+    <label>${label}</label>
+    ${hint ? `<div class="hint">${hint}</div>` : ''}
+    ${html}
+    <div class="err">Campo obrigatório</div>
+  </div>`;
+}
+
+function radioList(opts, key, group='ans') {
+  return opts.map(o => {
+    const on = String(o.v) === String(S[group][key]);
+    return `<div class="ro${on?' on':''}" data-g="${group}" data-k="${key}" data-v="${o.v}">
+      <div class="dot"><div class="dot-in"></div></div>${o.l}
+    </div>`;
+  }).join('');
+}
+
+function scaleBtns(key) {
+  return `<div class="dbs">${[0,1,2,3].map(v =>
+    `<button class="sb${S.ans[key]===String(v)?' on':''}" data-k="${key}" data-v="${v}">${v}</button>`
+  ).join('')}</div>`;
+}
+
+function scaleHeader() {
+  return `<div class="sh">${[0,1,2,3].map(v=>`<span>${v}</span>`).join('')}</div>`;
+}
+
+function distRow(label, key) {
+  return `<div class="drow"><span class="drow-label">${label}</span>${scaleBtns(key)}</div>`;
+}
+
+function navBar(isLast=false) {
+  return `<div class="nav">
+    ${S.step > 1 ? `<button onclick="back()"><i class="ti ti-arrow-left"></i> Anterior</button>` : ''}
+    <button class="btn-p" onclick="next()">
+      ${isLast ? 'Ver resultado' : 'Próximo'} <i class="ti ti-arrow-right"></i>
+    </button>
+  </div>`;
+}
+
+function header() {
+  const ok = !!localStorage.getItem('psqi_url');
+  return `<div class="hdr">
+    <div class="logo">
+      <div class="logo-icon"><i class="ti ti-moon" style="color:#fff;font-size:20px"></i></div>
+      <div>
+        <p class="logo-title">PSQI-BR</p>
+        <p class="logo-sub">Índice de Qualidade do Sono de Pittsburgh</p>
+      </div>
+    </div>
+    <button id="cfg-btn" class="btn-ghost" onclick="openModal()" title="Configurar Google Sheets" style="position:relative;padding:8px 12px">
+      <i class="ti ti-settings" style="font-size:18px"></i>
+      <span style="position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:${ok?'#639922':var(--danger)};border:2px solid var(--bg)"></span>
+    </button>
+  </div>`;
+}
+
+function progressBar() {
+  if (S.step === 0 || S.step >= 7) return '';
+  const pct = Math.round(S.step / 6 * 100);
+  return `<div class="prog-wrap">
+    <div class="prog-meta">
+      <strong>${SN[S.step]}</strong>
+      <span>Etapa ${S.step} de 6</span>
+    </div>
+    <div class="prog"><div class="prog-f" style="width:${pct}%"></div></div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════════
+//  STEPS
+// ════════════════════════════════════════════════════════════
+function step0() {
+  const ok = !!localStorage.getItem('psqi_url');
+  return `
+    <div class="welcome-hero">
+      <i class="ti ti-moon-stars"></i>
+      <h2>Questionário PSQI-BR</h2>
+      <p>Avalia sua qualidade de sono da <strong>última semana</strong>.<br>
+      Responda com base nos seus hábitos reais durante esse período.</p>
+    </div>
+    <div class="feature-grid">
+      ${[
+        {i:'ti-user',     t:'Identificação', s:'Dados pessoais e perfil'},
+        {i:'ti-barbell',  t:'Treinamento',   s:'Histórico e modalidade'},
+        {i:'ti-zzz',      t:'Sono',          s:'19 questões PSQI validadas'}
+      ].map(c => `<div class="feature-card">
+        <i class="ti ${c.i}"></i>
+        <strong>${c.t}</strong>
+        <p>${c.s}</p>
+      </div>`).join('')}
+    </div>
+    ${!ok ? `<div class="alert alert-warn mb1">
+      <i class="ti ti-alert-circle"></i>
+      <span>Google Sheets não configurado. <button onclick="openModal()" style="background:none;border:none;color:inherit;cursor:pointer;font-weight:600;padding:0;font-size:13px;text-decoration:underline">Configurar agora</button></span>
+    </div>` : ''}
+    <div class="card" style="margin-bottom:1rem;padding:1rem 1.25rem">
+      <div style="display:flex;gap:12px;align-items:center">
+        <i class="ti ti-info-circle" style="color:var(--p);font-size:18px;flex-shrink:0"></i>
+        <p style="font-size:13px;margin:0">Tempo estimado: <strong style="color:var(--tx)">5–8 minutos</strong>. Responda com sinceridade — não há respostas certas ou erradas.</p>
+      </div>
+    </div>
+    <button class="btn-p" style="width:100%;padding:14px;font-size:15px;justify-content:center" onclick="go(1)">
+      Iniciar questionário <i class="ti ti-arrow-right"></i>
+    </button>`;
+}
+
+function step1() {
+  const r = S.reg, e = S.errs;
+  return `
+    <div class="card">
+      <h2><i class="ti ti-user" style="color:var(--p);margin-right:8px"></i>Identificação</h2>
+      ${fld('Nome completo *','nome',`<input value="${esc(r.nome)}" oninput="R('nome',this.value)" placeholder="Seu nome completo">`,'',e.nome)}
+      <div class="g2">
+        ${fld('Idade *','idade',`<input type="number" value="${esc(r.idade)}" oninput="R('idade',this.value)" placeholder="Anos" min="10" max="100">`,'',e.idade)}
+        ${fld('Sexo *','sexo',`<select onchange="R('sexo',this.value)">
+          <option value="">Selecione</option>
+          ${['Masculino','Feminino','Outro','Prefiro não informar'].map(o=>`<option${r.sexo===o?' selected':''}>${o}</option>`).join('')}
+        </select>`,'',e.sexo)}
+      </div>
+      ${fld('E-mail','email',`<input type="email" value="${esc(r.email)}" oninput="R('email',this.value)" placeholder="email@exemplo.com">`,'Opcional — para identificação do participante')}
+      ${navBar()}
+    </div>`;
+}
+
+function step2() {
+  const t = S.trn;
+  return `
+    <div class="card">
+      <h2><i class="ti ti-barbell" style="color:var(--p);margin-right:8px"></i>Perfil de Treinamento</h2>
+      ${fld('Modalidade esportiva principal','mod',`<input value="${esc(t.modalidade)}" oninput="T('modalidade',this.value)" placeholder="Ex.: Futsal, Natação, Corrida, Musculação...">`)}
+      ${fld('Nível de treinamento','niv',`<select onchange="T('nivel',this.value)">
+        <option value="">Selecione</option>
+        ${['Sedentário','Recreativo','Amador','Semi-profissional','Profissional'].map(o=>`<option${t.nivel===o?' selected':''}>${o}</option>`).join('')}
+      </select>`)}
+      <div class="g3">
+        ${fld('Experiência','hist',`<input type="number" value="${esc(t.historico)}" oninput="T('historico',this.value)" placeholder="0" min="0" max="60">`,'Anos de prática')}
+        ${fld('Volume','vol',`<input type="number" value="${esc(t.volume)}" oninput="T('volume',this.value)" placeholder="0" min="0" max="60" step="0.5">`,'Horas/semana')}
+        ${fld('Frequência','freq',`<input type="number" value="${esc(t.frequencia)}" oninput="T('frequencia',this.value)" placeholder="0" min="0" max="21">`,'Sessões/semana')}
+      </div>
+      ${navBar()}
+    </div>`;
+}
+
+function step3() {
+  const a = S.ans, e = S.errs;
+  return `
+    <div class="card">
+      <h2><i class="ti ti-clock" style="color:var(--p);margin-right:8px"></i>Horários de Sono</h2>
+      <div class="section-note">Baseie-se nos seus horários habituais durante a <strong>última semana</strong>.</div>
+      <div class="g2">
+        ${fld('Q1. Horário usual de ir dormir *','hd',`<input type="time" value="${esc(a.horaDormir)}" oninput="A('horaDormir',this.value)">`,'',e.horaDormir)}
+        ${fld('Q3. Horário usual de acordar *','ha',`<input type="time" value="${esc(a.horaAcordar)}" oninput="A('horaAcordar',this.value)">`,'',e.horaAcordar)}
+      </div>
+      ${fld('Q2. Minutos para adormecer *','ma',
+        `<input type="number" value="${esc(a.minAdormecer)}" oninput="A('minAdormecer',this.value)" placeholder="Ex.: 20" min="0" max="300">`,
+        'Tempo desde deitar até adormecer de fato (latência do sono)', e.minAdormecer)}
+      ${fld('Q4. Horas de sono efetivo por noite *','hs',
+        `<input type="number" value="${esc(a.horasSono)}" oninput="A('horasSono',this.value)" placeholder="Ex.: 7" min="0" max="24" step="0.5">`,
+        'Tempo dormindo de fato — pode ser menor do que o tempo total na cama', e.horasSono)}
+      ${navBar()}
+    </div>`;
+}
+
+function step4() {
+  const a = S.ans;
+  const items = [
+    {k:'q5a', l:'a) Não conseguia adormecer em 30 minutos'},
+    {k:'q5b', l:'b) Acordava no meio da noite ou de madrugada'},
+    {k:'q5c', l:'c) Precisava se levantar para ir ao banheiro'},
+    {k:'q5d', l:'d) Não conseguia respirar confortavelmente'},
+    {k:'q5e', l:'e) Tossia ou roncava forte'},
+    {k:'q5f', l:'f) Sentia muito frio'},
+    {k:'q5g', l:'g) Sentia muito calor'},
+    {k:'q5h', l:'h) Tinha pesadelos'},
+    {k:'q5i', l:'i) Sentia dor'}
+  ];
+  return `
+    <div class="card">
+      <h2><i class="ti ti-moon-off" style="color:var(--p);margin-right:8px"></i>Perturbações do Sono</h2>
+      <p style="margin-bottom:.5rem">Q5. Na <strong>última semana</strong>, com que frequência você teve dificuldade para dormir por causa de:</p>
+      <div class="section-note" style="margin-bottom:1rem">
+        <strong>0</strong> = nenhuma vez &nbsp;·&nbsp; <strong>1</strong> = menos de 1×/semana &nbsp;·&nbsp; <strong>2</strong> = 1–2×/semana &nbsp;·&nbsp; <strong>3</strong> = ≥3×/semana
+      </div>
+      ${scaleHeader()}
+      ${items.map(i => distRow(i.l, i.k)).join('')}
+      <div style="padding-top:14px">
+        <label style="font-size:13.5px;font-weight:500;display:block;margin-bottom:7px">j) Outra razão que perturbou seu sono (opcional):</label>
+        <input value="${esc(a.q5jText)}" oninput="A('q5jText',this.value)" placeholder="Descreva se houver" style="margin-bottom:10px">
+        ${a.q5jText ? `<div class="drow" style="border:none;padding-top:6px">
+          <span class="drow-label" style="color:var(--tx2)">Frequência desta causa:</span>
+          ${scaleBtns('q5j')}
+        </div>` : ''}
+      </div>
+      ${navBar()}
+    </div>`;
+}
+
+function step5() {
+  const a = S.ans, e = S.errs;
+  return `
+    <div class="card">
+      <h2><i class="ti ti-sun" style="color:var(--p);margin-right:8px"></i>Qualidade e Disposição</h2>
+      <div class="section-note mb15">Referência: <strong>última semana</strong></div>
+      ${fld('Q6. Como você avaliaria a qualidade geral do seu sono? *','q6', radioList(QUAL,'q6'),'',e.q6)}
+      ${fld('Q7. Com que frequência tomou medicamento para dormir?','q7', radioList(FREQ,'q7'),'Prescrito por médico ou tomado por conta própria')}
+      ${fld('Q8. Com que frequência teve dificuldade de ficar acordado? *','q8', radioList(FREQ,'q8'),'Ex.: enquanto dirigia, comia ou participava de atividades sociais',e.q8)}
+      ${fld('Q9. Quão problemático foi manter entusiasmo para suas atividades? *','q9', radioList(PROB,'q9'),'',e.q9)}
+      ${navBar()}
+    </div>`;
+}
+
+function step6() {
+  const a = S.ans;
+  const showPartner = ['2','3'].includes(a.q10);
+  const partnerItems = [
+    {k:'q10a', l:'Roncava alto'},
+    {k:'q10b', l:'Fazia longas pausas entre respirações durante o sono'},
+    {k:'q10c', l:'Movia as pernas de forma inquieta enquanto dormia'},
+    {k:'q10d', l:'Tinha episódios de desorientação durante o sono'},
+    {k:'q10e', l:'Apresentava outras perturbações ao dormir'}
+  ];
+  return `
+    <div class="card">
+      <h2><i class="ti ti-users" style="color:var(--p);margin-right:8px"></i>Cônjuge / Colega de Quarto</h2>
+      ${fld('Q10. Você tem cônjuge ou colega de quarto?','q10', radioList(PARC,'q10'))}
+      ${showPartner ? `
+        <div class="surface mt1">
+          <p style="font-weight:500;font-size:13.5px;margin-bottom:.5rem">Com que frequência seu(sua) parceiro(a) relatou que você:</p>
+          <div class="section-note" style="margin-bottom:.75rem">
+            <strong>0</strong> = nunca &nbsp;·&nbsp; <strong>1</strong> = &lt;1×/sem &nbsp;·&nbsp; <strong>2</strong> = 1–2×/sem &nbsp;·&nbsp; <strong>3</strong> = ≥3×/sem
+          </div>
+          ${scaleHeader()}
+          ${partnerItems.map(i => distRow(i.l, i.k)).join('')}
+        </div>` : ''}
+      ${navBar(true)}
+    </div>`;
+}
+
+function step7() {
+  const sc = S.score || calcScore();
+  const poor = sc.global > 5;
+  const cs = [sc.c1, sc.c2, sc.c3, sc.c4, sc.c5, sc.c6, sc.c7];
+  const CC = ['var(--comp0)','var(--comp1)','var(--comp2)','var(--comp3)'];
+  const CT = ['var(--ctx0)','var(--ctx1)','var(--ctx2)','var(--ctx3)'];
+
+  // Eficiência calculada para exibição
+  const toMin = t => { if(!t) return null; const [h,m]=t.split(':').map(Number); return h*60+(m||0); };
+  const tB = toMin(S.ans.horaDormir), tW = toMin(S.ans.horaAcordar);
+  const hrs = parseFloat(S.ans.horasSono)||0;
+  let effStr = '—';
+  if (tB!==null && tW!==null && hrs>0) {
+    let ib = tW-tB; if(ib<=0) ib+=1440;
+    effStr = Math.round(hrs*60/ib*100) + '%';
+  }
+
+  return `
+    <div class="card" style="text-align:center;margin-bottom:1rem">
+      <div class="score-circle ${poor?'no':'ok'}">
+        <span class="val">${sc.global}</span>
+        <span class="den">/ 21</span>
+      </div>
+      <h2 style="margin-bottom:4px">${poor ? 'Má qualidade de sono' : 'Boa qualidade de sono'}</h2>
+      <p style="margin-bottom:12px;font-size:13px">Escore global PSQI — ponto de corte: &gt; 5</p>
+      <div>
+        ${S.saving ? `<span class="pill pill-muted"><i class="ti ti-loader-2"></i> Enviando para a planilha...</span>`
+        : S.saved   ? `<span class="pill pill-ok"><i class="ti ti-check"></i> Dados salvos no Google Sheets</span>`
+        : S.saveErr ? `<span class="pill pill-no"><i class="ti ti-alert-circle"></i> ${esc(S.saveErr)}</span>`
+        : ''}
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:1rem">
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+        <span style="font-size:13px;color:var(--tx2)"><i class="ti ti-user" style="margin-right:4px"></i>${esc(S.reg.nome)}</span>
+        ${S.reg.sexo    ? `<span style="font-size:13px;color:var(--tx2)"><i class="ti ti-gender-bigender" style="margin-right:4px"></i>${esc(S.reg.sexo)}</span>` : ''}
+        ${S.trn.modalidade ? `<span style="font-size:13px;color:var(--tx2)"><i class="ti ti-barbell" style="margin-right:4px"></i>${esc(S.trn.modalidade)} · ${esc(S.trn.nivel||'—')}</span>` : ''}
+        ${S.trn.volume  ? `<span style="font-size:13px;color:var(--tx2)"><i class="ti ti-clock" style="margin-right:4px"></i>${esc(S.trn.volume)} h/sem</span>` : ''}
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:1rem">
+      <h3>Resumo do Sono</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:.5rem">
+        ${[
+          {l:'Hora de dormir', v: S.ans.horaDormir || '—'},
+          {l:'Hora de acordar', v: S.ans.horaAcordar || '—'},
+          {l:'Latência', v: S.ans.minAdormecer ? S.ans.minAdormecer+' min' : '—'},
+          {l:'Duração', v: S.ans.horasSono ? S.ans.horasSono+' h' : '—'},
+          {l:'Eficiência', v: effStr}
+        ].map(i => `<div class="surface" style="text-align:center">
+          <p style="font-size:11px;color:var(--tx3);margin-bottom:3px">${i.l}</p>
+          <strong style="font-size:16px">${i.v}</strong>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:1.25rem">
+      <h3>Componentes PSQI</h3>
+      ${CN.map((name, i) => {
+        const v = cs[i] || 0;
+        return `<div class="comp-bar">
+          <div class="comp-bar-hd">
+            <span>C${i+1}. ${name}</span>
+            <span class="comp-pill" style="background:${CC[v]};color:${CT[v]}">${v}/3</span>
+          </div>
+          <div class="comp-track">
+            <div class="comp-fill" style="width:${CW[v]};background:${CC[v]}"></div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div class="g2">
+      <button onclick="location.reload()"><i class="ti ti-plus"></i> Nova aplicação</button>
+      <button class="btn-p" onclick="window.print()" style="justify-content:center"><i class="ti ti-printer"></i> Imprimir</button>
+    </div>`;
+}
+
+// ════════════════════════════════════════════════════════════
+//  RENDER
+// ════════════════════════════════════════════════════════════
+const STEPS = [step0, step1, step2, step3, step4, step5, step6, step7];
+
+function render() {
+  document.getElementById('app').innerHTML =
+    header() + progressBar() + (STEPS[S.step]?.() || '');
+
+  // Eventos radio
+  document.querySelectorAll('.ro[data-g]').forEach(el => {
+    el.addEventListener('click', () => {
+      S[el.dataset.g][el.dataset.k] = el.dataset.v;
+      render();
+    });
+  });
+  // Eventos scale buttons
+  document.querySelectorAll('.sb[data-k]').forEach(el => {
+    el.addEventListener('click', () => {
+      S.ans[el.dataset.k] = el.dataset.v;
+      render();
+    });
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+//  NAVEGAÇÃO E VALIDAÇÃO
+// ════════════════════════════════════════════════════════════
+function go(n)   { S.step = n; S.errs = {}; render(); window.scrollTo(0,0); }
+function back()  { S.step = Math.max(0, S.step-1); S.errs = {}; render(); window.scrollTo(0,0); }
+function R(k,v)  { S.reg[k] = v; }
+function T(k,v)  { S.trn[k] = v; }
+function A(k,v)  { S.ans[k] = v; }
+
+function validate() {
+  const e = {};
+  if (S.step === 1) {
+    if (!S.reg.nome.trim()) e.nome = 1;
+    if (!S.reg.idade) e.idade = 1;
+    if (!S.reg.sexo) e.sexo = 1;
+  }
+  if (S.step === 3) {
+    if (!S.ans.horaDormir) e.horaDormir = 1;
+    if (S.ans.minAdormecer === '') e.minAdormecer = 1;
+    if (!S.ans.horaAcordar) e.horaAcordar = 1;
+    if (S.ans.horasSono === '') e.horasSono = 1;
+  }
+  if (S.step === 5) {
+    if (!S.ans.q6) e.q6 = 1;
+    if (!S.ans.q8) e.q8 = 1;
+    if (!S.ans.q9) e.q9 = 1;
+  }
+  S.errs = e;
+  return Object.keys(e).length === 0;
+}
+
+async function next() {
+  if (!validate()) { render(); return; }
+  if (S.step === 6) {
+    const sc = calcScore();
+    S.score = sc;
+    S.step = 7;
+    render();
+    window.scrollTo(0, 0);
+    await sendToSheets(sc);
+    render();
+  } else {
+    S.step = Math.min(S.step + 1, 7);
+    render();
+    window.scrollTo(0, 0);
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+//  ENVIO AO GOOGLE SHEETS
+// ════════════════════════════════════════════════════════════
+async function sendToSheets(sc) {
+  const url = localStorage.getItem('psqi_url');
+  if (!url) { S.saveErr = 'URL não configurada — clique em ⚙ para configurar.'; return; }
+  S.saving = true; S.saveErr = null;
+  const payload = {
+    timestamp: new Date().toISOString(),
+    data_coleta: new Date().toLocaleDateString('pt-BR'),
+    hora_coleta: new Date().toLocaleTimeString('pt-BR'),
+    ...S.reg, ...S.trn, ...S.ans, ...sc
+  };
+  try {
+    await fetch(url, {
+      method: 'POST', mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(payload)
+    });
+    S.saving = false; S.saved = true;
+  } catch (err) {
+    S.saving = false;
+    S.saveErr = 'Falha na conexão. Verifique a URL do Apps Script.';
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+//  MODAL CONFIG
+// ════════════════════════════════════════════════════════════
+function openModal() {
+  const inp = document.getElementById('url-inp');
+  if (inp) inp.value = localStorage.getItem('psqi_url') || '';
+  document.getElementById('overlay').classList.remove('hidden');
+}
+function closeModal() { document.getElementById('overlay').classList.add('hidden'); }
+function saveUrl() {
+  const val = (document.getElementById('url-inp').value || '').trim();
+  const st  = document.getElementById('url-status');
+  if (!val.startsWith('https://script.google.com')) {
+    st.textContent = '⚠ URL inválida. Deve começar com https://script.google.com';
+    st.style.color = 'var(--danger)'; return;
+  }
+  localStorage.setItem('psqi_url', val);
+  st.textContent = '✓ URL salva com sucesso!';
+  st.style.color = 'var(--ok-tx)';
+  setTimeout(() => { closeModal(); render(); }, 1000);
+}
+document.getElementById('overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('overlay')) closeModal();
+});
+
+render();
+</script>
+</body>
+</html>
